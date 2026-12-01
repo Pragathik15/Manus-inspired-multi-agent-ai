@@ -10,13 +10,24 @@ task = st.text_input("Enter your Task?")
 
 agents = ["Planner", "Researcher", "Analyst", "Writer", "Coder", "Designer", "Reviewer", "Optimizer", "Finalizer"]
 
+MODELS = [
+    "openai/gpt-oss-20b:free",
+    "deepseek/deepseek-chat-v3.1:free",
+    "google/gemma-3-27b-it:free",
+]
+
 def ask_ai(agent, task, previous):
     prompt = f"You are {agent} Agent. Task: {task}. Previous: {previous}."
-    res = client.chat.completions.create(
-        model="meta-llama/llama-3.3-70b-instruct:free",
-        messages=[{"role": "user", "content": prompt}]
-    )
-    return res.choices[0].message.content
+    for model in MODELS:
+        try:
+            res = client.chat.completions.create(
+                model=model,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return res.choices[0].message.content
+        except Exception as e:
+            continue
+    return "All models busy, try again."
 
 if st.button("Run 9 Agents"):
     previous = ""
