@@ -13,7 +13,7 @@ def get_working_model():
     for m in models:
         if "generateContent" in m.supported_actions:
             return m.name
-    return "gemini-2.5-flash"
+    return "gemini-3.0-flash"
 
 MODEL = get_working_model()
 st.write(f"Using Model: {MODEL}")
