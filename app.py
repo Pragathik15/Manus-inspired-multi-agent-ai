@@ -1,5 +1,5 @@
 import streamlit as st
-import google.generativeai as genai
+from google import genai
 import time
 
 st.set_page_config(page_title="Manus Inspired - Multi Agent AI", page_icon="🤖", layout="wide")
@@ -8,8 +8,7 @@ st.caption("Made by Pragathik15 | Powered by Google Gemini")
 
 # API Setup
 try:
-    genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
-    model = genai.GenerativeModel("gemini-2.0-flash")
+    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
     AI_ON = True
 except:
     AI_ON = False
@@ -28,7 +27,7 @@ if run and task:
             with st.status(f"{agent} is working...", expanded=True) as s:
                 try:
                     prompt = f"You are {agent} agent. Task: {task}. Give short, useful answer in simple English in 3-4 points."
-                    res = model.generate_content(prompt)
+                    res = client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
                     st.write(res.text)
                 except Exception as e:
                     st.write("Error: " + str(e))
