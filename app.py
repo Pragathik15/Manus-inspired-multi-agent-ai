@@ -1,45 +1,27 @@
 import streamlit as st
-import time
+from google import genai
 
-st.set_page_config(page_title="Manus Inspired AI", page_icon="🤖")
-st.title("🤖 Manus Inspired - Multi Agent AI")
-st.write("Ask One Question - 9 Agents will work as a Team and give you Answer!")
+# Get API Key from Secrets
+try:
+    API_KEY = st.secrets["GEMINI_API_KEY"]
+except:
+    API_KEY = ""
 
-task = st.text_input("What is your task? Ex: Best places in Tirupati")
+if not API_KEY:
+    st.error("API Key missing! Add it in Secrets and Reboot")
+    st.stop()
 
-if st.button("Run Agents 🚀"):
-    if task:
-        with st.status("Agents are working...", expanded=True) as status:
-            agents = [
-                ("🔍 Research Agent", "Searching information..."),
-                ("🧠 Planner Agent", "Creating a plan..."),
-                ("✍️ Writer Agent", "Preparing answer..."),
-                ("💻 Coder Agent", "Checking if code is needed..."),
-                ("📊 Analyst Agent", "Analysing data..."),
-                ("🎨 Designer Agent", "Thinking about design..."),
-                ("✅ Checker Agent", "Checking for mistakes..."),
-                ("🌐 Translator Agent", "Preparing in English + Telugu..."),
-                ("👑 Boss Agent", "Preparing Final Answer..."),
-            ]
-            for name, msg in agents:
-                st.write(f"**{name}:** {msg}")
-                time.sleep(0.6)
-            status.update(label="Done! ✅", state="complete")
+client = genai.Client(api_key=API_KEY)
 
-        st.success("### 🎯 Final Answer:")
-        st.write(f"**Your Task:** {task}")
-        st.write(f"""
-        Hello! Our 9 Agents Team discussed about your task.
+st.title("Manus Inspired AI Agent 🤖")
 
-        **1. Research:** We collected important points about {task}.
-        **2. Plan:** We made a step-by-step plan on how to do it.
-        **3. Final:** Now you can start this task. Divide your goal into small steps and complete one by one.
+task = st.text_input("Enter your Task? Ex: Best localities in India")
 
-        This is Manus Inspired Prototype! Next we will connect real AI (Groq API).
-        """)
-        st.balloons()
-    else:
-        st.warning("Please type a task first!")
-
-st.markdown("---")
-st.caption("Made by Pragathik15 | Manus Inspired Project")
+if st.button("Run Real AI"):
+    with st.spinner("Gemini is thinking..."):
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=f"You are Manus AI agent. Do this task step by step: {task}"
+        )
+        st.success("Done! ✅")
+        st.write(response.text)
