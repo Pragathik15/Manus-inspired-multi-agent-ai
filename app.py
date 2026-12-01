@@ -6,17 +6,25 @@ st.title("Manus AI - 9 Agents")
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 task = st.text_input("Enter your Task?")
 
-# --- 9 AGENTS LIST ---
+# --- AUTO FIND WORKING MODEL ---
+def get_working_model():
+    # Google daggara em models unnayo adugu
+    models = client.models.list()
+    for m in models:
+        if "generateContent" in m.supported_actions:
+            return m.name
+    return "gemini-2.5-flash"
+
+MODEL = get_working_model()
+st.write(f"Using Model: {MODEL}")
+
+# --- 9 AGENTS ---
 agents = ["Planner", "Researcher", "Analyst", "Writer", "Coder", "Designer", "Reviewer", "Optimizer", "Finalizer"]
 
-# --- ONE FUNCTION FOR ALL AGENTS ---
 def ask_ai(agent, task, previous):
     prompt = f"You are {agent} Agent. Task: {task}. Previous work: {previous}. Give your part."
-    try:
-        res = client.models.generate_content(model="gemini-1.5-flash", contents=prompt)
-        return res.text
-    except Exception as e:
-        return f"Error: {e}"
+    res = client.models.generate_content(model=MODEL, contents=prompt)
+    return res.text
 
 # --- RUN ---
 if st.button("Run 9 Agents"):
